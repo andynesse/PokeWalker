@@ -16,6 +16,8 @@ void Application::init()
     buttonsInit();
 
     const unsigned long now = millis();
+    bootStartedMs = now;
+    uiController.init();
     stepDetector.init(now);
     game.init(now);
 }
@@ -36,12 +38,23 @@ void Application::update(unsigned long now)
     GameEvent event;
     while (eventBus.poll(event)) {
         game.handleEvent(event);
+        if (std::holds_alternative<GameButtonEvent>(event)) {
+            uiController.handleEvent(
+                std::get<GameButtonEvent>(event),
+                game.getGameState()
+            );
+        }
     }
 
     game.update(now);
 
-    if (now - lastDisplayUpdateMs >= DISPLAY_UPDATE_INTERVAL_MS && sensorIsReady()) {
+    if (uiController.isBooting() &&
+        now - bootStartedMs >= BOOT_SCREEN_DURATION_MS) {
+        uiController.setHomeScreen();
+    }
+
+    if (now - lastDisplayUpdateMs >= DISPLAY_UPDATE_INTERVAL_MS) {
         lastDisplayUpdateMs = now;
-        renderer.render(game.getGameState());
+        uiController.render(game.getGameState());
     }
 }

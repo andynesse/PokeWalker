@@ -1,5 +1,4 @@
 #include "game.h"
-#include "game_button_event_handler.h"
 #include "game_step_event_handler.h"
 
 #include <variant>
@@ -17,29 +16,22 @@ void Game::init(unsigned long now)
 
 void Game::update(unsigned long now)
 {
-    if (gameState.ui.screenMode == ScreenMode::STARTUP &&
-        now - startTime >= STARTUP_TIME_MS) {
-        gameState.ui.screenMode = ScreenMode::MAIN;
-    }
-
     gameState.gameTime = now - startTime;
 }
 
 void Game::handleEvent(const GameEvent &event)
 {
-    if (std::holds_alternative<GameButtonEvent>(event))
-    {
-        const GameButtonEvent &buttonEvent = std::get<GameButtonEvent>(event);
-        
-        GameButtonEventHandler::handle(buttonEvent, gameState);
-    }
-    else if (std::holds_alternative<GameStepEvent>(event))
+    if (std::holds_alternative<GameStepEvent>(event))
     {
         const GameStepEvent &stepEvent = std::get<GameStepEvent>(event);
         GameStepEventHandler::handle(stepEvent, gameState);
     }
 }
 
+void Game::stepIncrement()
+{
+    gameState.totalSteps++;
+}
 
 const GameState &Game::getGameState() const
 {

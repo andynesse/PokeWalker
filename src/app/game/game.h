@@ -11,9 +11,8 @@ public:
     void handleEvent(const GameEvent &event);
 
     void stepIncrement();
-    
 
-    const GameState &getGameState() const ; 
+    const GameState &getGameState() const; 
 
 private:
     GameState gameState;
