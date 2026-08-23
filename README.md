@@ -1,15 +1,63 @@
 # PokeWalker
 
-## Log
+ESP32 project making a similar device as the Nintendo Pokewalker. 
 
-### 18.08.2026 - Finished connecting the hardware. Started on the actual game logic
-Added some large buttons, though I might change them in the future as their current position is weird and unstable. The program now has logic for detecting and counting steps, which again gets diplayed on the OLED.
+## What it does
 
-<img src="msc\project081826.jpg" alt="The ESP32 connected to the different hardware components" style="min-width: 200px; width: 30%; height: auto;" />
+- Tracks movement using an MPU6050 accelerometer
+- Detects steps and updates game state in real time
+- Renders UI on a SSD1306 OLED display
+- More to come ... :)
 
----
+## Stack
 
-### 13.08.2026 - MPU and OLED working
-First "draft" of the project. The data from the MPU6050 is calibrated, then the change in acceleration is displayed on the OLED screen. Tried out some wires laying flat on the breadboard to make it easier to move it around.
+### Hardware
 
-<img src="msc\project081326.jpg" alt="First board with MPU and OLED connected to the ESP32" style="min-width: 200px; width: 30%; height: auto;" />
+- 1x ESP32-S3-WROOM-1 / N16R8
+- 1x MPU6050 IMU
+- 1x SSD1306 0.96" OLED Screen
+- 3x 3-pinned buttons, out toggles pin HIGH on click.
+- A bunch of wires and some breadboards
+- USB-C cable for flashing
+
+### Tech Stack
+
+- PlatformIO
+- Arduino / C++17
+- Adafruit GFX
+- Adafruit SSD1306
+- Adafruit MPU6050
+
+## Setup
+
+### Wiring
+
+All devices uses 3.3V
+
+I2C:
+- SDA = Pin 8
+- SCL = Pin 9
+Both IMU and OLED uses I2C
+
+Buttons:
+- Blue  : Pin 39
+- Black : Pin 38
+- Red   : Pin 41
+
+For reference:
+
+<img src="msc\imgs\project081826.jpg" alt="The ESP32 connected to the different hardware components" style="min-width: 200px; width: 30%; height: auto;" />
+
+### How to run
+
+1. Install PlatformIO.
+2. Open the project in VS Code or another supported editor.
+3. Build and flash the firmware(with the ESP32 plugged in) in a PlatformIO terminal:
+
+   pio run -t upload
+
+4. Optional: open the serial monitor for debugging:
+
+   pio device monitor
+
+Please contact me for questions or help :)
