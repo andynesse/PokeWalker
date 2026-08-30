@@ -15,12 +15,12 @@ void MenuScreen::handle(
 )
 {
     switch (event.button) {
-        case ButtonColor::BLACK:
+        case ButtonId::BUTTON_2:
             if (event.pressType == ButtonPressType::BUTTON_SHORT_PRESS) {
                 controller.activeScreen = &controller.settingsScreen;
             }
             break;
-        case ButtonColor::RED:
+        case ButtonId::BUTTON_1:
             if (event.pressType == ButtonPressType::BUTTON_SHORT_PRESS) {
                 controller.activeScreen = &controller.homeScreen;
             }

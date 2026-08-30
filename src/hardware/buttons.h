@@ -4,10 +4,10 @@
 #define BUTTONS_H
 #include <Arduino.h>
 
-enum ButtonId {
-    BUTTON_RED = 0,
-    BUTTON_BLACK = 1,
-    BUTTON_BLUE = 2
+enum HButtonId {
+    BUTTON_1 = 0,
+    BUTTON_2 = 1,
+    BUTTON_3 = 2
 };
 
 enum ButtonEventType {
@@ -20,7 +20,7 @@ enum ButtonEventType {
 
 struct ButtonEvent {
     ButtonEventType type;
-    ButtonId button;
+    HButtonId button;
 };
 
 

@@ -182,7 +182,7 @@ void SettingsScreen::handle(
 )
 {
     switch (event.button) {
-        case ButtonColor::RED:
+        case ButtonId::BUTTON_1:
             if (event.pressType == ButtonPressType::BUTTON_SHORT_PRESS) {
                 controller.activeScreen = &controller.menuScreen;
             }

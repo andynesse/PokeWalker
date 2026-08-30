@@ -10,16 +10,16 @@ enum class ButtonPressType : uint8_t
     BUTTON_RELEASE,
 };
 
-enum class ButtonColor : uint8_t
+enum class ButtonId : uint8_t
 {
-    RED,
-    BLACK,
-    BLUE,
+    BUTTON_1,
+    BUTTON_2,
+    BUTTON_3,
 };
 
 struct GameButtonEvent
 {
-    ButtonColor button;
+    ButtonId button;
     ButtonPressType pressType;
 };
 

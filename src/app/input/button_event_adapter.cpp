@@ -4,16 +4,17 @@
 
 namespace
 {
-    ButtonColor toGameButton(ButtonId button)
+    ButtonId toGameButton(HButtonId button)
     {
         switch (button) {
-        case BUTTON_BLACK:
-            return ButtonColor::BLACK;
-        case BUTTON_BLUE:
-            return ButtonColor::BLUE;
-        case BUTTON_RED:
+        case BUTTON_1:
+            return ButtonId::BUTTON_1;
+        case BUTTON_2:
+            return ButtonId::BUTTON_2;
+        case BUTTON_3:
+            return ButtonId::BUTTON_3;
         default:
-            return ButtonColor::RED;
+            return ButtonId::BUTTON_1;
         }
     }
 

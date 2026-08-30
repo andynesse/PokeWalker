@@ -2,9 +2,9 @@
 
 const int NUM_BUTTONS = 3;
 const int buttonPins[NUM_BUTTONS] = {
-    41, // red
-    38, // black
-    39 // blue
+    38,
+    39,
+    40
 };
 
 // Button timing
@@ -38,7 +38,7 @@ static int eventTail = 0;
 
 // Add event to queue
 
-static void pushEvent(ButtonId button, ButtonEventType type) {
+static void pushEvent(HButtonId button, ButtonEventType type) {
     int nextHead = (eventHead + 1) % EVENT_QUEUE_SIZE;
 
     if (nextHead == eventTail) {
@@ -54,9 +54,9 @@ static void pushEvent(ButtonId button, ButtonEventType type) {
 
 void buttonsInit() {
   for (int i = 0; i < NUM_BUTTONS; i++) {
-    pinMode(buttonPins[i], INPUT);
+    pinMode(buttonPins[i], INPUT_PULLUP);
 
-    bool state = digitalRead(buttonPins[i]) == HIGH;
+    bool state = digitalRead(buttonPins[i]) == LOW;
     buttonStates[i].rawState = state;
     buttonStates[i].stableState = state;
 
@@ -74,7 +74,7 @@ void buttonsUpdate(unsigned long now) {
 
         ButtonState &button = buttonStates[i];
         
-        bool rawState = digitalRead(buttonPins[i]) == HIGH;
+        bool rawState = digitalRead(buttonPins[i]) == LOW;
 
         // Raw state changed, reset debounce timer
 
@@ -125,13 +125,13 @@ void buttonsUpdate(unsigned long now) {
             
 
             pushEvent(
-                static_cast<ButtonId>(i),
+                static_cast<HButtonId>(i),
                 BUTTON_EVENT_SHORT_PRESS
             );
         }
 
         pushEvent(
-            static_cast<ButtonId>(i),
+            static_cast<HButtonId>(i),
             BUTTON_EVENT_RELEASE
         );
 
@@ -150,7 +150,7 @@ void buttonsUpdate(unsigned long now) {
 
             if (!button.longPressSent && heldDuration > LONG_PRESS_MS) {
                 pushEvent(
-                    static_cast<ButtonId>(i),
+                    static_cast<HButtonId>(i),
                     BUTTON_EVENT_LONG_PRESS
                 );
                 button.longPressSent = true;
@@ -162,7 +162,7 @@ void buttonsUpdate(unsigned long now) {
             if (button.longPressSent && 
                 now - button.lastHeldTime >= HELD_INTERVAL_MS) {
                 pushEvent(
-                    static_cast<ButtonId>(i),
+                    static_cast<HButtonId>(i),
                     BUTTON_EVENT_HELD
                 );
 
