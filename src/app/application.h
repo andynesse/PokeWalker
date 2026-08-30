@@ -3,6 +3,7 @@
 #include "events/event_bus.h"
 #include "game/game.h"
 #include "ui/ui_controller.h"
+#include "ui/sprites/sprite_manager.h"
 #include "input/button_event_adapter.h"
 #include "steps/step_detector.h"
 
@@ -23,6 +24,7 @@ private:
     Game game;
     StepDetector stepDetector;
     ButtonEventAdapter buttonEventAdapter;
+    SpriteManager spriteManager;
     UIController uiController;
     unsigned long bootStartedMs = 0;
     unsigned long lastSensorUpdateMs = 0;

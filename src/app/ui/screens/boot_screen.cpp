@@ -3,7 +3,7 @@
 
 void BootScreen::render(const GameState& state)
 {
-    renderer.print("Booting...", 0, 0, 2);
+    renderer.writeLine("Booting...", 0, 0, 2);
 }
 
 void BootScreen::handle(

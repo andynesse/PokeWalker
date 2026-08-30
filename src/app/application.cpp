@@ -18,6 +18,9 @@ void Application::init()
     const unsigned long now = millis();
     bootStartedMs = now;
     uiController.init();
+    if (!spriteManager.init()) {
+        Serial.println("LiteFS mount failed!");
+    }
     stepDetector.init(now);
     game.init(now);
 }

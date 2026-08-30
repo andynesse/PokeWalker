@@ -2,6 +2,7 @@
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+// #include <avr/pgmspace.h>
 
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 bool displayInit()
@@ -26,6 +27,11 @@ void displayPrint(const char *text, int x, int y, int size)
     display.setCursor(x, y);
     display.println(text);
 
+}
+
+void displayBitmap(const uint8_t *bitmap, int x, int y, int width, int height)
+{
+    display.drawBitmap(x, y, bitmap, width, height, SSD1306_WHITE);
 }
 
 void displayShow()

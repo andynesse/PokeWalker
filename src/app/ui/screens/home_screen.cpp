@@ -10,9 +10,9 @@ const char* formatLine(const char* prefix, uint32_t number) {
 
 void HomeScreen::render(const GameState& state)
 {
-    renderer.print("Main", 0, 0, 2);
-    renderer.print("Black: menu", 0, 24, 1);
-    renderer.print(formatLine("Steps: ", state.totalSteps), 0, 36, 1);
+    renderer.writeLine("Main", 0, 0, 2);
+    renderer.writeLine("Black: menu", 0, 24, 1);
+    renderer.writeLine(formatLine("Steps: ", state.totalSteps), 0, 36, 1);
 }
 
 void HomeScreen::handle(
