@@ -5,5 +5,6 @@ void GameStepEventHandler::handle(
     GameState& state)
 {
     state.totalSteps++;
-    state.stepsToday++;
+    state.isDirty = true;
+
 }

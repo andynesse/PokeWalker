@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../events/game_events.h"
-#include "game_state.h"
+#include "game_save.h"
 
 namespace GameStepEventHandler
 {

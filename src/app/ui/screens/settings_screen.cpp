@@ -163,7 +163,7 @@ void SettingsScreen::render(const GameState& state)
     renderer.writeLine("Settings", 0, 0, 2);
 
     if (spriteManager.loadSlot(
-            state.activePokemon.id,
+            state.activePokemon.pokemon.id,
             sprite))
     {
         renderer.drawBitmap(sprite.data, 0, 18, sprite.width, sprite.height);

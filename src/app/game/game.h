@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../events/game_events.h"
-#include "game_state.h"
+#include "game_save.h"
 
 class Game
 {
@@ -14,7 +14,15 @@ public:
 
     const GameState &getGameState() const; 
 
+    void saveGame();
+
+    void loadGame();
+
+    void restoreGameState(const GameSaveData& data);
+    void initializeNewGame();
+
 private:
     GameState gameState;
+    GameSave gameSave;
     unsigned long startTime = 0;
 };

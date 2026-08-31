@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../game/game_state.h"
+#include "../game/game_save.h"
 #include "../events/game_events.h"
 #include "game_renderer.h"
 
