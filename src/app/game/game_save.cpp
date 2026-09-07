@@ -72,14 +72,14 @@ bool GameSave::load(GameSaveData& data)
 
 bool GameSave::createNewGame(GameSaveData& data)
 {
-    data.activePokemon.pokemon.id = POKEMON_ID_ACTIVE;
-    data.activePokemon.pokemon.species = POKEMON_SPECIES_1;
-    data.activePokemon.experienceToLevelUp = 100;
+    data.activePokemon.pokemonInstance.id = 0;
+    data.activePokemon.pokemonInstance.dex_id = 0;
+    data.activePokemon.experienceToLevelUp = 0;
 
     for (int i = 0; i < INVENTORY_SIZE; i++)
     {
-        data.inventory[i].id = POKEMON_ID_NONE;
-        data.inventory[i].species = POKEMON_SPECIES_1;
+        data.inventory[i].id = 0;
+        data.inventory[i].dex_id = 0;
     }
 
     data.totalSteps = 0;

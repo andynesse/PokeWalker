@@ -1,5 +1,6 @@
 #include "settings_screen.h"
 #include "../ui_controller.h"
+#include "../../game/pokemon/pokemon_data.h"
 #include <pgmspace.h>
 
 const unsigned char charmander_2_48x48[] PROGMEM = {
@@ -162,8 +163,15 @@ void SettingsScreen::render(const GameState& state)
 {
     renderer.writeLine("Settings", 0, 0, 2);
 
+    //Pokemon pokemon;
+
+    //if (!getPokemonByDexId(pokemon, state.activePokemon.pokemonInstance.dex_id)) {
+    //    renderer.writeLine("Error loading Pokemon", 0, 18, 1);
+    //    return;
+    //}
+
     if (spriteManager.loadSlot(
-            state.activePokemon.pokemon.id,
+            FileSlot::ACTIVE,
             sprite))
     {
         renderer.drawBitmap(sprite.data, 0, 18, sprite.width, sprite.height);

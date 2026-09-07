@@ -2,45 +2,44 @@
 
 #include <stdint.h>
 
-enum PokemonID : uint8_t
+enum FileSlot : int8_t
 {
-    POKEMON_ID_NONE = 0,
-    POKEMON_ID_ACTIVE = 1,
-    POKEMON_ID_SLOT_1 = 2,
-    POKEMON_ID_SLOT_2 = 3,
-    POKEMON_ID_SLOT_3 = 4,
-    POKEMON_ID_SLOT_4 = 5,
-    POKEMON_ID_SLOT_5 = 6,
-};
-
-enum PokemonSpecies : uint8_t
-{
-    POKEMON_SPECIES_1 = 0,
-    POKEMON_SPECIES_2 = 1,
-    POKEMON_SPECIES_3 = 2,
-    POKEMON_SPECIES_4 = 3,
-    POKEMON_SPECIES_5 = 4,
-    POKEMON_SPECIES_6 = 5,
-    POKEMON_SPECIES_7 = 6,
-    POKEMON_SPECIES_8 = 7,
-    POKEMON_SPECIES_9 = 8,
-    POKEMON_SPECIES_10 = 9,
-    POKEMON_SPECIES_11 = 10,
-    POKEMON_SPECIES_12 = 11,
-    POKEMON_SPECIES_13 = 12,
-    POKEMON_SPECIES_14 = 13,
-    POKEMON_SPECIES_15 = 14,
-    POKEMON_SPECIES_16 = 15,
+    NONE = -1,
+    ACTIVE = 0,
+    SLOT1 = 1,
+    SLOT2 = 2,
+    SLOT3 = 3,
+    SLOT4 = 4,
+    SLOT5 = 5,
+    SLOT6 = 6,
+    SLOT7 = 7,
+    SLOT8 = 8,
+    SLOT9 = 9,
+    SLOT10 = 10,
+    SLOT11 = 11,
+    SLOT12 = 12,
+    SLOT13 = 13,
+    SLOT14 = 14,
+    SLOT15 = 15,
 };
 
 struct Pokemon
 {
-    uint16_t id = POKEMON_ID_NONE;
-    PokemonSpecies species = POKEMON_SPECIES_1;
+    uint16_t dex_id = 0;
+    FileSlot file = NONE;
+    uint8_t rarity = 0;
+    char name[16] = {0};
+};
+
+struct PokemonInstance
+{
+    uint32_t id = 0;
+    uint16_t dex_id = 0;
 };
 
 struct ActivePokemon
 {
-    Pokemon pokemon;
+    PokemonInstance pokemonInstance;
     uint32_t experienceToLevelUp = 0;
+    char nickname[16] = {0};
 };

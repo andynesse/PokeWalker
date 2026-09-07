@@ -12,7 +12,7 @@ static constexpr size_t INVENTORY_SIZE = 5;
 struct GameState
 {
     ActivePokemon activePokemon;
-    Pokemon inventory[INVENTORY_SIZE];
+    PokemonInstance inventory[INVENTORY_SIZE];
 
     uint32_t totalSteps = 0;
     uint32_t gameTime = 0;
@@ -27,7 +27,7 @@ struct GameState
 
 struct GameSaveData{
     ActivePokemon activePokemon;
-    Pokemon inventory[INVENTORY_SIZE];
+    PokemonInstance inventory[INVENTORY_SIZE];
 
     uint32_t totalSteps = 0;
     uint32_t gameTime = 0;
