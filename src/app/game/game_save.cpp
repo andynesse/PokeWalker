@@ -1,6 +1,7 @@
 #include "game_save.h"
 #include <LittleFS.h>
 #include <stdbool.h>
+#include "pokemon/pokemon_data.h"
 
 
 GameSaveData GameSave::createSaveData(const GameState& state)
@@ -72,9 +73,15 @@ bool GameSave::load(GameSaveData& data)
 
 bool GameSave::createNewGame(GameSaveData& data)
 {
-    data.activePokemon.pokemonInstance.id = 0;
-    data.activePokemon.pokemonInstance.dex_id = 0;
-    data.activePokemon.experienceToLevelUp = 0;
+    Pokemon pokemon;
+    if (!getPokemonByFileSlot(pokemon, FileSlot::ACTIVE)) {
+        pokemon.dex_id = 1;
+        //return false;
+    }
+    data.activePokemon.pokemonInstance.id = 1;
+    data.activePokemon.pokemonInstance.dex_id = pokemon.dex_id;
+    data.activePokemon.experienceToLevelUp = 1000;
+    data.activePokemon.currentExpWalked = 0;
 
     for (int i = 0; i < INVENTORY_SIZE; i++)
     {

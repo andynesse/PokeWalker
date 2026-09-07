@@ -5,6 +5,6 @@ void GameStepEventHandler::handle(
     GameState& state)
 {
     state.totalSteps++;
+    state.activePokemon.currentExpWalked++;
     state.isDirty = true;
-
 }

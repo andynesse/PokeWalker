@@ -29,4 +29,5 @@ private:
     unsigned long bootStartedMs = 0;
     unsigned long lastSensorUpdateMs = 0;
     unsigned long lastDisplayUpdateMs = 0;
+    bool updateDisplay = true;
 };

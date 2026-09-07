@@ -10,8 +10,6 @@ public:
     void update(unsigned long now);
     void handleEvent(const GameEvent &event);
 
-    void stepIncrement();
-
     const GameState &getGameState() const; 
 
     void saveGame();

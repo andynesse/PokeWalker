@@ -40,6 +40,7 @@ void Application::update(unsigned long now)
 
     GameEvent event;
     while (eventBus.poll(event)) {
+        updateDisplay = true;
         game.handleEvent(event);
         if (std::holds_alternative<GameButtonEvent>(event)) {
             uiController.handleEvent(
@@ -53,11 +54,13 @@ void Application::update(unsigned long now)
 
     if (uiController.isBooting() &&
         now - bootStartedMs >= BOOT_SCREEN_DURATION_MS) {
+        updateDisplay = true;
         uiController.setHomeScreen();
     }
 
-    if (now - lastDisplayUpdateMs >= DISPLAY_UPDATE_INTERVAL_MS) {
+    if (now - lastDisplayUpdateMs >= DISPLAY_UPDATE_INTERVAL_MS && updateDisplay) {
         lastDisplayUpdateMs = now;
         uiController.render(game.getGameState());
+        updateDisplay = false;
     }
 }

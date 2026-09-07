@@ -1,4 +1,4 @@
-#include "stdio.h"
+#include <stdio.h>
 #include "home_screen.h"
 #include "../ui_controller.h"
 
@@ -10,9 +10,20 @@ const char* formatLine(const char* prefix, uint32_t number) {
 
 void HomeScreen::render(const GameState& state)
 {
-    renderer.writeLine("Main", 0, 0, 2);
-    renderer.writeLine("Black: menu", 0, 24, 1);
-    renderer.writeLine(formatLine("Steps: ", state.totalSteps), 0, 36, 1);
+    if (state.activePokemon.currentExpWalked < state.activePokemon.experienceToLevelUp) {
+        char buffer[32];
+        snprintf(buffer, sizeof(buffer), "%lu / %lu", state.activePokemon.currentExpWalked, state.activePokemon.experienceToLevelUp);
+        renderer.writeLine(buffer, 0, 0, 2);
+    } else {
+        renderer.writeLine("Level Up!", 0, 0, 2);
+    }
+   
+    if (spriteManager.loadSlot(
+            FileSlot::ACTIVE,
+            sprite))
+    {
+        renderer.drawBitmap(sprite.data, 0, 18, sprite.width, sprite.height);
+    }
 }
 
 void HomeScreen::handle(

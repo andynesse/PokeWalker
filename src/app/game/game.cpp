@@ -45,11 +45,6 @@ void Game::handleEvent(const GameEvent &event)
     }
 }
 
-void Game::stepIncrement()
-{
-    gameState.totalSteps++;
-}
-
 const GameState &Game::getGameState() const
 {
     return gameState;

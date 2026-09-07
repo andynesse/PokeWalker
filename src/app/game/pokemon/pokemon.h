@@ -41,5 +41,6 @@ struct ActivePokemon
 {
     PokemonInstance pokemonInstance;
     uint32_t experienceToLevelUp = 0;
+    uint32_t currentExpWalked = 0;
     char nickname[16] = {0};
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../I_ui_screen.h"
+#include "../sprites/sprite_manager.h"
 
 class HomeScreen : public IUIScreen
 {
@@ -15,4 +16,6 @@ public:
 
 private:
     GameRenderer renderer;
+    SpriteManager spriteManager;
+    Sprite sprite;
 };
