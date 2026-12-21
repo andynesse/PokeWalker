@@ -7,7 +7,7 @@
 
 namespace
 {
-    static const unsigned long STARTUP_TIME_MS = 1500;
+    static const unsigned long STARTUP_TIME_US = 1500000;
 }
 
 void Game::init(unsigned long now)
@@ -20,7 +20,7 @@ void Game::init(unsigned long now)
 void Game::update(unsigned long now)
 {
     gameState.gameTime = now - startTime;
-    if (gameState.gameTime < STARTUP_TIME_MS)
+    if (gameState.gameTime < STARTUP_TIME_US)
     {
         return;
     }
@@ -28,7 +28,7 @@ void Game::update(unsigned long now)
     {
         gameState.dirtyStartTime = now;
     }
-    if (gameState.isDirty && now - gameState.dirtyStartTime >= 30000) 
+    if (gameState.isDirty && now - gameState.dirtyStartTime >= 30000000) 
     {
         saveGame();
         gameState.isDirty = false;

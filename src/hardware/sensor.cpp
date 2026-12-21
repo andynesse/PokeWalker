@@ -94,6 +94,15 @@ bool sensorIsReady()
 
 SensorData getSensorData()
 {
+    Serial.printf(
+        "%f;%f;%f;%f;%f;%f\n",
+        data.ax,
+        data.ay,
+        data.ax,
+        data.gx,
+        data.gy,
+        data.gz
+    );
     return data;
 }
 

@@ -9,9 +9,9 @@ const int buttonPins[NUM_BUTTONS] = {
 
 // Button timing
 
-static const unsigned long DEBOUNCE_DELAY_MS = 30;
-static const unsigned long LONG_PRESS_MS = 600;
-static const unsigned long HELD_INTERVAL_MS = 100;
+static const unsigned long DEBOUNCE_DELAY_US = 30000;
+static const unsigned long LONG_PRESS_US = 600000;
+static const unsigned long HELD_INTERVAL_US = 100000;
 
 // Button state
 
@@ -60,7 +60,7 @@ void buttonsInit() {
     buttonStates[i].rawState = state;
     buttonStates[i].stableState = state;
 
-    buttonStates[i].lastRawChangeTime = millis();
+    buttonStates[i].lastRawChangeTime = micros();
     buttonStates[i].pressStartTime = 0;
     buttonStates[i].lastHeldTime = 0;
     buttonStates[i].longPressSent = false;
@@ -86,7 +86,7 @@ void buttonsUpdate(unsigned long now) {
 
         // Wait for debounce
 
-        if (now - button.lastRawChangeTime < DEBOUNCE_DELAY_MS) {
+        if (now - button.lastRawChangeTime < DEBOUNCE_DELAY_US) {
             continue;
         }
 
@@ -120,7 +120,7 @@ void buttonsUpdate(unsigned long now) {
 
         if (!button.longPressSent &&
             button.pressStartTime != 0 &&
-            pressDuration < LONG_PRESS_MS) {
+            pressDuration < LONG_PRESS_US) {
 
             
 
@@ -148,7 +148,7 @@ void buttonsUpdate(unsigned long now) {
 
             // Long press
 
-            if (!button.longPressSent && heldDuration > LONG_PRESS_MS) {
+            if (!button.longPressSent && heldDuration > LONG_PRESS_US) {
                 pushEvent(
                     static_cast<HButtonId>(i),
                     BUTTON_EVENT_LONG_PRESS
@@ -160,7 +160,7 @@ void buttonsUpdate(unsigned long now) {
             // Repeat held events
 
             if (button.longPressSent && 
-                now - button.lastHeldTime >= HELD_INTERVAL_MS) {
+                now - button.lastHeldTime >= HELD_INTERVAL_US) {
                 pushEvent(
                     static_cast<HButtonId>(i),
                     BUTTON_EVENT_HELD

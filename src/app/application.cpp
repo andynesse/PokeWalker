@@ -15,8 +15,8 @@ void Application::init()
 {
     buttonsInit();
 
-    const unsigned long now = millis();
-    bootStartedMs = now;
+    const unsigned long now = micros();
+    bootStartedUs = now;
     uiController.init();
     if (!spriteManager.init()) {
         Serial.println("LiteFS mount failed!");
@@ -31,8 +31,8 @@ void Application::update(unsigned long now)
     buttonEventAdapter.update();
 
     if (sensorIsReady() &&
-        now - lastSensorUpdateMs >= SENSOR_UPDATE_INTERVAL_MS) {
-        lastSensorUpdateMs = now;
+        now - lastSensorUpdateUs >= SENSOR_UPDATE_INTERVAL_US) {
+        lastSensorUpdateUs = now;
         if (sensorUpdate()) {
             stepDetector.update(getSensorData(), now);
         }
@@ -53,13 +53,13 @@ void Application::update(unsigned long now)
     game.update(now);
 
     if (uiController.isBooting() &&
-        now - bootStartedMs >= BOOT_SCREEN_DURATION_MS) {
+        now - bootStartedUs >= BOOT_SCREEN_DURATION_US) {
         updateDisplay = true;
         uiController.setHomeScreen();
     }
 
-    if (now - lastDisplayUpdateMs >= DISPLAY_UPDATE_INTERVAL_MS && updateDisplay) {
-        lastDisplayUpdateMs = now;
+    if (now - lastDisplayUpdateUs >= DISPLAY_UPDATE_INTERVAL_US && updateDisplay) {
+        lastDisplayUpdateUs = now;
         uiController.render(game.getGameState());
         updateDisplay = false;
     }

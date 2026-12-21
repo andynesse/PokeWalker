@@ -27,4 +27,4 @@ struct ButtonEvent {
 void buttonsInit();
 void buttonsUpdate(unsigned long now);
 bool buttonsGetEvent(ButtonEvent &event);
-#endif // BUTTONS_H
+#endif

@@ -16,9 +16,9 @@ public:
     void update(unsigned long now);
 
 private:
-    static const unsigned long SENSOR_UPDATE_INTERVAL_MS = 20;
-    static const unsigned long DISPLAY_UPDATE_INTERVAL_MS = 100;
-    static const unsigned long BOOT_SCREEN_DURATION_MS = 1000;
+    static const unsigned long SENSOR_UPDATE_INTERVAL_US = 12500;
+    static const unsigned long DISPLAY_UPDATE_INTERVAL_US = 100000;
+    static const unsigned long BOOT_SCREEN_DURATION_US = 100000;
 
     EventBus eventBus;
     Game game;
@@ -26,8 +26,8 @@ private:
     ButtonEventAdapter buttonEventAdapter;
     SpriteManager spriteManager;
     UIController uiController;
-    unsigned long bootStartedMs = 0;
-    unsigned long lastSensorUpdateMs = 0;
-    unsigned long lastDisplayUpdateMs = 0;
+    unsigned long bootStartedUs = 0;
+    unsigned long lastSensorUpdateUs = 0;
+    unsigned long lastDisplayUpdateUs = 0;
     bool updateDisplay = true;
 };

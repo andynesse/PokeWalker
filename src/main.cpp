@@ -23,7 +23,7 @@ void setup()
 
 void loop()
 {
-    unsigned long now = millis();
+    unsigned long now = micros();
 
     application.update(now);
 }

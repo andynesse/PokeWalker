@@ -3,11 +3,11 @@
 
 namespace
 {
-    static const unsigned long STARTUP_TIME_MS = 1500;
-    static const unsigned long MIN_PEAK_DURATION_MS = 60;
-    static const unsigned long MIN_STEP_INTERVAL_MS = 280;
-    static const unsigned long WALKING_TIMEOUT_MS = 1800;
-    static const unsigned long MAX_PEAK_DURATION_MS = 500;
+    static const unsigned long STARTUP_TIME_US = 1500000;
+    static const unsigned long MIN_PEAK_DURATION_US = 60000;
+    static const unsigned long MIN_STEP_INTERVAL_US = 280000;
+    static const unsigned long WALKING_TIMEOUT_US = 1800000;
+    static const unsigned long MAX_PEAK_DURATION_US = 500000;
     static const float GRAVITY_ALPHA = 0.01f;
     static const float MOTION_ALPHA = 0.30f;
     static const float STEP_THRESHOLD = 1.6f;
@@ -33,7 +33,7 @@ void StepDetector::init(unsigned long now)
 
 void StepDetector::update(const SensorData &data, unsigned long now)
 {
-    if (now - startTime < STARTUP_TIME_MS) {
+    if (now - startTime < STARTUP_TIME_US) {
         return;
     }
 
@@ -52,7 +52,7 @@ void StepDetector::update(const SensorData &data, unsigned long now)
         dynamicAcceleration * MOTION_ALPHA;
     float motion = fabsf(filteredMotion);
 
-    if (lastStepTime != 0 && now - lastStepTime > WALKING_TIMEOUT_MS) {
+    if (lastStepTime != 0 && now - lastStepTime > WALKING_TIMEOUT_US) {
         inPeak = false;
         peakValue = 0.0f;
         peakStartTime = 0;
@@ -82,9 +82,9 @@ void StepDetector::update(const SensorData &data, unsigned long now)
         }
 
         if (motion < STEP_RECOVERY_THRESHOLD &&
-            now - peakStartTime >= MIN_PEAK_DURATION_MS) {
+            now - peakStartTime >= MIN_PEAK_DURATION_US) {
             if (peakValue >= STEP_THRESHOLD &&
-                (lastStepTime == 0 || now - lastStepTime >= MIN_STEP_INTERVAL_MS)) {
+                (lastStepTime == 0 || now - lastStepTime >= MIN_STEP_INTERVAL_US)) {
                 eventBus.publish(GameStepEvent{now});
                 lastStepTime = now;
             }
@@ -96,7 +96,7 @@ void StepDetector::update(const SensorData &data, unsigned long now)
             return;
         }
 
-        if (now - peakStartTime > MAX_PEAK_DURATION_MS) {
+        if (now - peakStartTime > MAX_PEAK_DURATION_US) {
             inPeak = false;
             peakValue = 0.0f;
             peakStartTime = 0;
