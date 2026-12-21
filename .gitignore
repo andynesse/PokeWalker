@@ -9,3 +9,4 @@ bin/
 .pio
 
 .vscode/
+**/*data/**/*.csv
