@@ -8,5 +8,8 @@ bin/
 
 .pio
 
+__pycache__/
+
+
 .vscode/
 **/*data/**/*.csv
