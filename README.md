@@ -27,6 +27,9 @@ ESP32 project making a similar device as the Nintendo Pokewalker.
 - Adafruit GFX
 - Adafruit SSD1306
 - Adafruit MPU6050
+- TensorflowLite
+
+[ Currently migrating from Arduino to ESP-IDF ]
 
 ## Setup
 
@@ -59,5 +62,7 @@ For reference:
 4. Optional: open the serial monitor for debugging:
 
    pio device monitor
+
+In [`clf-model/`](./clf-model) you can also find all files related to the walking-recognition classification model used in this project.
 
 Please contact me for questions or help :)
