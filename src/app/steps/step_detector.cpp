@@ -3,11 +3,11 @@
 
 namespace
 {
-    static const unsigned long STARTUP_TIME_US = 1500000;
-    static const unsigned long MIN_PEAK_DURATION_US = 60000;
-    static const unsigned long MIN_STEP_INTERVAL_US = 280000;
-    static const unsigned long WALKING_TIMEOUT_US = 1800000;
-    static const unsigned long MAX_PEAK_DURATION_US = 500000;
+    static const uint64_t STARTUP_TIME_US = 1500000;
+    static const uint64_t MIN_PEAK_DURATION_US = 60000;
+    static const uint64_t MIN_STEP_INTERVAL_US = 280000;
+    static const uint64_t WALKING_TIMEOUT_US = 1800000;
+    static const uint64_t MAX_PEAK_DURATION_US = 500000;
     static const float GRAVITY_ALPHA = 0.01f;
     static const float MOTION_ALPHA = 0.30f;
     static const float STEP_THRESHOLD = 1.6f;
@@ -19,7 +19,7 @@ StepDetector::StepDetector(EventBus &eventBus)
 {
 }
 
-void StepDetector::init(unsigned long now)
+void StepDetector::init(uint64_t now)
 {
     startTime = now;
     gravityCalibrated = false;
@@ -31,7 +31,7 @@ void StepDetector::init(unsigned long now)
     inPeak = false;
 }
 
-void StepDetector::update(const SensorData &data, unsigned long now)
+void StepDetector::update(const SensorData &data, uint64_t now)
 {
     if (now - startTime < STARTUP_TIME_US) {
         return;

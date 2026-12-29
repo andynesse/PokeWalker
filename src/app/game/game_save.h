@@ -1,6 +1,6 @@
 #pragma once
 
-#include <stdint.h>
+#include <cstdint>
 #include <stddef.h>
 #include "pokemon/pokemon.h"
 
@@ -15,14 +15,14 @@ struct GameState
     PokemonInstance inventory[INVENTORY_SIZE];
 
     uint32_t totalSteps = 0;
-    uint32_t gameTime = 0;
+    uint64_t gameTime = 0;
 
     uint8_t area = 0;
 
     // Voletile data
-    uint32_t lastStepTime;
+    uint64_t lastStepTime;
     bool isDirty = false;
-    uint32_t dirtyStartTime = 0;
+    uint64_t dirtyStartTime = 0;
 };
 
 struct GameSaveData{
@@ -30,7 +30,7 @@ struct GameSaveData{
     PokemonInstance inventory[INVENTORY_SIZE];
 
     uint32_t totalSteps = 0;
-    uint32_t gameTime = 0;
+    uint64_t gameTime = 0;
 
     uint8_t area = 0;
 };

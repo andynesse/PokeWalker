@@ -15,7 +15,7 @@ void Application::init()
 {
     buttonsInit();
 
-    const unsigned long now = micros();
+    uint64_t now = micros();
     bootStartedUs = now;
     uiController.init();
     if (!spriteManager.init()) {
@@ -25,7 +25,7 @@ void Application::init()
     game.init(now);
 }
 
-void Application::update(unsigned long now)
+void Application::update(uint64_t now)
 {
     buttonsUpdate(now);
     buttonEventAdapter.update();

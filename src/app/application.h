@@ -7,18 +7,20 @@
 #include "input/button_event_adapter.h"
 #include "steps/step_detector.h"
 
+#include <cstdint>
+
 class Application
 {
 public:
     Application();
 
     void init();
-    void update(unsigned long now);
+    void update(uint64_t now);
 
 private:
-    static const unsigned long SENSOR_UPDATE_INTERVAL_US = 12500;
-    static const unsigned long DISPLAY_UPDATE_INTERVAL_US = 100000;
-    static const unsigned long BOOT_SCREEN_DURATION_US = 100000;
+    constexpr uint64_t SENSOR_UPDATE_INTERVAL_US = 12500;
+    constexpr uint64_t DISPLAY_UPDATE_INTERVAL_US = 100000;
+    constexpr uint64_t BOOT_SCREEN_DURATION_US = 100000;
 
     EventBus eventBus;
     Game game;
@@ -26,8 +28,8 @@ private:
     ButtonEventAdapter buttonEventAdapter;
     SpriteManager spriteManager;
     UIController uiController;
-    unsigned long bootStartedUs = 0;
-    unsigned long lastSensorUpdateUs = 0;
-    unsigned long lastDisplayUpdateUs = 0;
+    uint64_t bootStartedUs = 0;
+    uint64_t lastSensorUpdateUs = 0;
+    uint64_t lastDisplayUpdateUs = 0;
     bool updateDisplay = true;
 };

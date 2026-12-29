@@ -3,11 +3,13 @@
 #include "../events/game_events.h"
 #include "game_save.h"
 
+#include <cstdint>
+
 class Game
 {
 public:
-    void init(unsigned long now);
-    void update(unsigned long now);
+    void init(uint64_t now);
+    void update(uint64_t now);
     void handleEvent(const GameEvent &event);
 
     const GameState &getGameState() const; 
@@ -22,5 +24,5 @@ public:
 private:
     GameState gameState;
     GameSave gameSave;
-    unsigned long startTime = 0;
+    uint64_t startTime = 0;
 };
