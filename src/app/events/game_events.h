@@ -1,6 +1,6 @@
 #pragma once
 
-#include <stdint.h>
+#include <cstdint>
 #include <variant>
 
 enum class ButtonPressType : uint8_t
@@ -25,7 +25,7 @@ struct GameButtonEvent
 
 struct GameStepEvent
 {
-    uint32_t timestamp;
+    uint64_t timestamp;
 };
 
 using GameEvent = std::variant<

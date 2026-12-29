@@ -7,17 +7,17 @@
 
 namespace
 {
-    static const unsigned long STARTUP_TIME_US = 1500000;
+    static const uint64_t STARTUP_TIME_US = 1500000;
 }
 
-void Game::init(unsigned long now)
+void Game::init(uint64_t now)
 {
     startTime = now;
     gameState = GameState();
     loadGame();
 }
 
-void Game::update(unsigned long now)
+void Game::update(uint64_t now)
 {
     gameState.gameTime = now - startTime;
     if (gameState.gameTime < STARTUP_TIME_US)
