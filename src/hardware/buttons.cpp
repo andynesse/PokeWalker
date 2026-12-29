@@ -1,85 +1,101 @@
 #include "buttons.h"
+#include "driver/gpio.h"
+#include "esp_timer.h"
+#include "esp_err.h"
 
-const int NUM_BUTTONS = 3;
-const int buttonPins[NUM_BUTTONS] = {
-    38,
-    39,
-    40
-};
+namespace
+{
+    constexpr int NUM_BUTTONS = 3;
+    constexpr int buttonPins[NUM_BUTTONS] = {
+        38,
+        39,
+        40
+    };
 
-// Button timing
+    // Button timing
 
-static const unsigned long DEBOUNCE_DELAY_US = 30000;
-static const unsigned long LONG_PRESS_US = 600000;
-static const unsigned long HELD_INTERVAL_US = 100000;
+    constexpr uint64_t DEBOUNCE_DELAY_US = 30000;
+    constexpr uint64_t LONG_PRESS_US = 600000;
+    constexpr uint64_t HELD_INTERVAL_US = 100000;
 
-// Button state
+    // Button state
 
-struct ButtonState {
-    bool rawState;
-    bool stableState;
+    struct ButtonState {
+        bool rawState;
+        bool stableState;
 
-    unsigned long lastRawChangeTime;
-    unsigned long pressStartTime;
-    unsigned long lastHeldTime;
+        uint64_t lastRawChangeTime;
+        uint64_t pressStartTime;
+        uint64_t lastHeldTime;
 
-    bool longPressSent;
-};
+        bool longPressSent;
+    };
 
-static ButtonState buttonStates[NUM_BUTTONS];
+    ButtonState buttonStates[NUM_BUTTONS];
 
-// Event queue
+    // Event queue
 
-static const int EVENT_QUEUE_SIZE = 8;
+    constexpr int EVENT_QUEUE_SIZE = 8;
 
-static ButtonEvent eventQueue[EVENT_QUEUE_SIZE];
-static int eventHead = 0;
-static int eventTail = 0;
+    ButtonEvent eventQueue[EVENT_QUEUE_SIZE];
+    int eventHead = 0;
+    int eventTail = 0;
 
-// Add event to queue
+    // Add event to queue
 
-static void pushEvent(HButtonId button, ButtonEventType type) {
-    int nextHead = (eventHead + 1) % EVENT_QUEUE_SIZE;
+    void pushEvent(HButtonId button, ButtonEventType type) {
+        int nextHead = (eventHead + 1) % EVENT_QUEUE_SIZE;
 
-    if (nextHead == eventTail) {
-        return;
+        if (nextHead == eventTail) {
+            return;
+        }
+
+        eventQueue[eventHead].button = button;
+        eventQueue[eventHead].type = type;
+        eventHead = nextHead;
     }
-
-    eventQueue[eventHead].button = button;
-    eventQueue[eventHead].type = type;
-    eventHead = nextHead;
 }
+
 
 // Initialize
 
 void buttonsInit() {
-  for (int i = 0; i < NUM_BUTTONS; i++) {
-    pinMode(buttonPins[i], INPUT_PULLUP);
+        // Configure GPIO 38, 39, 40 as inputs with internal pull-ups (replaces pinMode INPUT_PULLUP)
+    gpio_config_t io_conf = {};
+    io_conf.intr_type = GPIO_INTR_DISABLE;
+    io_conf.mode = GPIO_MODE_INPUT;
+    io_conf.pin_bit_mask = (1ULL << buttonPins[0]) | (1ULL << buttonPins[1]) | (1ULL << buttonPins[2]);
+    io_conf.pull_down_en = GPIO_PULLDOWN_DISABLE;
+    io_conf.pull_up_en = GPIO_PULLUP_ENABLE;
 
-    bool state = digitalRead(buttonPins[i]) == LOW;
-    buttonStates[i].rawState = state;
-    buttonStates[i].stableState = state;
+    ESP_ERROR_CHECK(gpio_config(&io_conf));
 
-    buttonStates[i].lastRawChangeTime = micros();
-    buttonStates[i].pressStartTime = 0;
-    buttonStates[i].lastHeldTime = 0;
-    buttonStates[i].longPressSent = false;
-  }
+    uint64_t now = static_cast<uint64_t>(esp_timer_get_time());
+
+    for (int i = 0; i < NUM_BUTTONS; i++) {
+        bool state = (gpio_get_level(buttonPins[i]) == 0);
+        buttonStates[i].rawState = state;
+        buttonStates[i].stableState = state;
+
+        buttonStates[i].lastRawChangeTime = now;
+        buttonStates[i].pressStartTime = 0;
+        buttonStates[i].lastHeldTime = 0;
+        buttonStates[i].longPressSent = false;
+    }
 }
 
 // Update buttons
 
-void buttonsUpdate(unsigned long now) {
+void buttonsUpdate(uint64_t now) {
     for (int i = 0; i < NUM_BUTTONS; i++) {
 
         ButtonState &button = buttonStates[i];
         
-        bool rawState = digitalRead(buttonPins[i]) == LOW;
+        bool rawState = (gpio_get_level(buttonPins[i]) == 0);
 
         // Raw state changed, reset debounce timer
 
         if (rawState != button.rawState) {
-
             button.rawState = rawState;
             button.lastRawChangeTime = now;
         }
@@ -94,57 +110,57 @@ void buttonsUpdate(unsigned long now) {
 
         if (button.stableState != button.rawState) {
 
-    button.stableState = button.rawState;
-
-    
-
-    if (button.stableState) {
-
-        // PRESS
-        button.pressStartTime = now;
-        button.lastHeldTime = now;
-        button.longPressSent = false;
-
-        
-    }
-    else {
-
-        // RELEASE
-        unsigned long pressDuration = 0;
-
-        if (button.pressStartTime != 0) {
-            pressDuration = now - button.pressStartTime;
-        }
-
-        
-
-        if (!button.longPressSent &&
-            button.pressStartTime != 0 &&
-            pressDuration < LONG_PRESS_US) {
+            button.stableState = button.rawState;
 
             
 
-            pushEvent(
-                static_cast<HButtonId>(i),
-                BUTTON_EVENT_SHORT_PRESS
-            );
+            if (button.stableState) {
+
+                // PRESS
+                button.pressStartTime = now;
+                button.lastHeldTime = now;
+                button.longPressSent = false;
+
+                
+            }
+            else {
+
+                // RELEASE
+                uint64_t pressDuration = 0;
+
+                if (button.pressStartTime != 0) {
+                    pressDuration = now - button.pressStartTime;
+                }
+
+                
+
+                if (!button.longPressSent &&
+                    button.pressStartTime != 0 &&
+                    pressDuration < LONG_PRESS_US) {
+
+                    
+
+                    pushEvent(
+                        static_cast<HButtonId>(i),
+                        BUTTON_EVENT_SHORT_PRESS
+                    );
+                }
+
+                pushEvent(
+                    static_cast<HButtonId>(i),
+                    BUTTON_EVENT_RELEASE
+                );
+
+                button.pressStartTime = 0;
+                button.lastHeldTime = 0;
+                button.longPressSent = false;
+            }
         }
-
-        pushEvent(
-            static_cast<HButtonId>(i),
-            BUTTON_EVENT_RELEASE
-        );
-
-        button.pressStartTime = 0;
-        button.lastHeldTime = 0;
-        button.longPressSent = false;
-    }
-}
 
         // Button held
 
         if (button.stableState) {
-            unsigned long heldDuration = now - button.pressStartTime;
+            uint64_t heldDuration = now - button.pressStartTime;
 
             // Long press
 
