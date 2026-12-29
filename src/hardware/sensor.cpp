@@ -1,86 +1,99 @@
 #include "sensor.h"
-#include <Arduino.h>
-#include <Wire.h>
-#include <math.h>
-#include <Adafruit_MPU6050.h>
-#include <Adafruit_Sensor.h>
 
-static Adafruit_MPU6050 mpu;
-static SensorData data;
+#include <cstdio>
+#include <cmath>
+#include "esp_log.h"
+#include "esp_err.h"
+#include "driver/i2c_master.h"
+#include "mpu6050.h"
 
-static bool sensorReady = false;
-
-static void scanI2CBus()
+namespace
 {
-    Serial.println("Scanning I2C bus...");
+    const char *TAG = "SENSOR"
+    mpu6050_handle_t mpu = nullptr;
+    static SensorData data{};
 
-    for (uint8_t address = 1; address < 127; ++address) {
-        Wire.beginTransmission(address);
-        uint8_t error = Wire.endTransmission();
+    static bool sensorReady = false;
 
-        if (error == 0) {
-            Serial.printf(
-                "Found I2C device at 0x%02X\n",
-                address
-            );
+    constexpr float GRAVITY = 9.80665f;
+    constexpr float DEG_TO_RAD = 0.01745329251f;
+
+    static void scanI2CBus(i2c_master_bus_handle_t bus_handle)
+    {
+        ESP_LOGI(TAG, "Scanning I2C bus...");
+
+        for (uint8_t address = 1; address < 127; ++address) {
+
+            if (i2c_master_probe(bus_handle, address, 50) == ESP_OK) {
+                ESP_LOGI(TAG, "Found I2C device at 0x%02X", address);
+            }
         }
+        
+        ESP_LOGI(TAG, "I2C scan complete.");
     }
-
-    Serial.println("I2C scan complete.");
 }
-
-bool sensorInit()
+bool sensorInit(i2c_master_bus_handle_t bus_handle)
 {
-    bool found = false;
+    uint8_t found_addr = 0;
 
-    if (mpu.begin(0x68, &Wire)) {
-        found = true;
-    }
-    else if (mpu.begin(0x69, &Wire)) {
-        found = true;
+    if (i2c_master_probe(bus_handle, 0x68, 50) == ESP_OK) {
+        found_addr = 0x68;
+    } else if (i2c_master_probe(bus_handle, 0x69, 50) == ESP_OK) {
+        found_addr = 0x69;
     }
 
-    if (!found) {
-        Serial.println("MPU6050 not found!");
-        scanI2CBus();
+    if (found_addr == 0) {
+        ESP_LOGE(TAG, "MPU6050 not found!");
+        scanI2CBus(bus_handle);
         return false;
     }
 
-    mpu.setAccelerometerRange(MPU6050_RANGE_4_G);
-    mpu.setGyroRange(MPU6050_RANGE_500_DEG);
+    mpu = mpu6050_create(bus_handle, found_addr);
+    if (mpu == nullptr) {
+        ESP_LOGE(TAG, "Failed to create MPU6050 handle");
+        return false;
+    }
 
-    // Good starting point for 50 Hz application sampling.
-    mpu.setFilterBandwidth(MPU6050_BAND_44_HZ);
+    if (
+        mpu6050_wake_up(mpu) != ESP_OK ||
+        mpu6050_config(mpu, ACCE_FS_AG, GYRO_FS_500DPS) != ESP_OK
+    ) {
+        ESP_LOGE(TAG, "FAILED to configure MPU6050");
+        return false;
+    }
 
     sensorReady = true;
-
-    Serial.println("MPU6050 ready!");
-
+    ESP_LOGI(TAG, "MPU5060 ready at 0x%02X!", found_addr);
     return true;
 }
 
 bool sensorUpdate()
 {
-    if (!sensorReady) {
+    if (!sensorReady || mpu = nullptr) {
         return false;
     }
 
-    sensors_event_t accel;
-    sensors_event_t gyro;
-    sensors_event_t temp;
+    sensors_event_t acce{};
+    sensors_event_t gyro{};
+    sensors_event_t temp{};
 
-    if (!mpu.getEvent(&accel, &gyro, &temp)) {
-        Serial.println("Failed to get sensor data!");
+    if (
+        mpu6050_get_acce(mpu, &acce) != ESP_OK ||
+        mpu6050_get_gyro(mpu, &gyro) != ESP_OK ||
+        mpu6050_get_temp(mpu, &temp) != ESP_OK
+    ) {
+        ESP_LOGE(TAG, "Failed to get sensor data!");
         return false;
     }
 
-    data.ax = accel.acceleration.x;
-    data.ay = accel.acceleration.y;
-    data.az = accel.acceleration.z;
+    // Convert the sensor data to match the format used in the classification model
+    data.ax = acce.acceleration.x * GRAVITY;
+    data.ay = acce.acceleration.y * GRAVITY;
+    data.az = acce.acceleration.z * GRAVITY;
 
-    data.gx = gyro.gyro.x;
-    data.gy = gyro.gyro.y;
-    data.gz = gyro.gyro.z;
+    data.gx = gyro.gyro.x = DEG_TO_RAD;
+    data.gy = gyro.gyro.y = DEG_TO_RAD;
+    data.gz = gyro.gyro.z = DEG_TO_RAD;
 
     data.temperature = temp.temperature;
 
@@ -94,7 +107,8 @@ bool sensorIsReady()
 
 SensorData getSensorData()
 {
-    Serial.printf(
+    ESP_LOGI(
+        TAG,
         "%f;%f;%f;%f;%f;%f\n",
         data.ax,
         data.ay,
@@ -108,31 +122,9 @@ SensorData getSensorData()
 
 float getMagnitude(float x, float y, float z)
 {
-    return sqrtf(
+    return std::sqrt(
         x * x +
         y * y +
         z * z
     );
-}
-
-const char *sensorDataToString(const SensorData &data)
-{
-    static char buffer[100];
-
-    snprintf(
-        buffer,
-        sizeof(buffer),
-        "Accel: %.2f, %.2f, %.2f\n"
-        "Gyro: %.2f, %.2f, %.2f\n"
-        "Temp: %.2f",
-        data.ax,
-        data.ay,
-        data.az,
-        data.gx,
-        data.gy,
-        data.gz,
-        data.temperature
-    );
-
-    return buffer;
 }

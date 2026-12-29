@@ -2,7 +2,8 @@
 
 #ifndef BUTTONS_H
 #define BUTTONS_H
-#include <Arduino.h>
+
+#include <cstdint>
 
 enum HButtonId {
     BUTTON_1 = 0,
@@ -25,6 +26,6 @@ struct ButtonEvent {
 
 
 void buttonsInit();
-void buttonsUpdate(unsigned long now);
+void buttonsUpdate(uint64_t now);
 bool buttonsGetEvent(ButtonEvent &event);
 #endif
