@@ -1,0 +1,10 @@
+idf_component_register(
+    SRCS 
+        "main.cpp"
+        "hardware/sensor.cpp" 
+        "hardware/display.cpp"
+        "hardware/buttons.cpp"
+    INCLUDE_DIRS
+        "."
+        "hardware"
+)
