@@ -1,19 +1,19 @@
 #include "game.h"
 #include "game_step_event_handler.h"
 
+#include "esp_log.h"
 #include <stdexcept>
-#include <Arduino.h>
 #include <variant>
 
 namespace
 {
+    const char *TAG = "GAME";
     static const uint64_t STARTUP_TIME_US = 1500000;
 }
 
 void Game::init(uint64_t now)
 {
     startTime = now;
-    gameState = GameState();
     loadGame();
 }
 
@@ -54,11 +54,11 @@ void Game::loadGame()
 {
     GameSaveData data;
     if (!gameSave.load(data)) {
-        Serial.println("No save file found, creating new game");
+        ESP_LOGI(TAG, "No save file found, creating new game");
         initializeNewGame();
         return;
     }
-    Serial.println("Game loaded successfully");
+    ESP_LOGI(TAG, "Game loaded successfully");
     restoreGameState(data);
 }
 
@@ -66,9 +66,10 @@ void Game::saveGame()
 {
     GameSaveData data = gameSave.createSaveData(gameState);
     if (!gameSave.save(data)) {
-        throw std::runtime_error("Failed to save game");
+        ESP_LOGE(TAG, "Failed to save game");
+        return;
     }
-    Serial.println("Game saved successfully");
+    ESP_LOGI(TAG, "Game saved successfully");
 }
 
 void Game::restoreGameState(const GameSaveData& data)
@@ -88,7 +89,8 @@ void Game::initializeNewGame()
 {
     GameSaveData data;
     if (!gameSave.createNewGame(data)) {
-        throw std::runtime_error("Failed to create new game");
+        ESP_LOGE(TAG, "Failed to create new game");
+        return;
     }
     restoreGameState(data);
 }

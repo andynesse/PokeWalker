@@ -1,7 +1,7 @@
 #pragma once
 
 #include "pokemon.h"
-#include <LittleFS.h>
+#include "esp_littlefs.h"
 
 bool getPokemonByFileSlot(Pokemon &pokemon, FileSlot slot);
 

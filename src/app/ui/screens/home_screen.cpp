@@ -1,3 +1,4 @@
+#include "esp_log.h"
 #include <stdio.h>
 #include "home_screen.h"
 #include "../ui_controller.h"
@@ -16,6 +17,9 @@ void HomeScreen::render(const GameState& state)
         renderer.writeLine(buffer, 0, 0, 2);
     } else {
         renderer.writeLine("Level Up!", 0, 0, 2);
+        char buffer[32];
+        snprintf(buffer, sizeof(buffer), "%lu / %lu", state.activePokemon.currentExpWalked, state.activePokemon.experienceToLevelUp);
+        renderer.writeLine(buffer, 0, 16, 2);
     }
    
     if (spriteManager.loadSlot(
@@ -23,6 +27,8 @@ void HomeScreen::render(const GameState& state)
             sprite))
     {
         renderer.drawBitmap(sprite.data, 0, 18, sprite.width, sprite.height);
+    } else {
+        ESP_LOGI("LOADSLOT", "Failed to load slot");
     }
 }
 
@@ -38,5 +44,6 @@ void HomeScreen::handle(
                 controller.activeScreen = &controller.menuScreen;
             }
             break;
+        default: break;
     }
 }

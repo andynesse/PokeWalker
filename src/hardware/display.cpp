@@ -12,7 +12,7 @@ namespace
     const char *TAG = "DISPLAY";
     esp_lcd_panel_handle_t panel_handle = nullptr;
 
-    uint8 framebuffer[SCREEN_WIDTH * (SCREEN_HEIGHT / 8)] = {};
+    uint8_t framebuffer[SCREEN_WIDTH * (SCREEN_HEIGHT / 8)] = {};
 
     // ASCII chars in 5x7 font, gottem from "https://github.com/PaulStoffregen/LedDisplay/blob/master/font5x7.h"
     constexpr uint8_t FONT_5x7[][5] = {
@@ -71,7 +71,7 @@ namespace
         if (c < 0x20 || c > 0x7E) {
             c = '?';
         }
-        const uint8_t *glyph = FONT_5X7[c - 0x20];
+        const uint8_t *glyph = FONT_5x7[c - 0x20];
         for (int col = 0; col < 5; ++col) {
             uint8_t line = glyph[col];
             for (int row = 0; row < 7; ++row) {
@@ -106,12 +106,11 @@ bool displayInit(i2c_master_bus_handle_t bus_handle)
     
     esp_lcd_panel_dev_config_t panel_config = {};
     panel_config.bits_per_pixel = 1;
-    panel_config.reset_gpio_num = -1;
+    panel_config.reset_gpio_num = GPIO_NUM_NC;
 
-    esp_lcd_panel_ssd1306_config_t ssd1506_config = {
-        .height = SCREEN_HEIGHT,
-    };
-
+    esp_lcd_panel_ssd1306_config_t ssd1306_config = {};
+    ssd1306_config.height = SCREEN_HEIGHT;
+    
     panel_config.vendor_config = &ssd1306_config;
 
     if (
@@ -120,7 +119,7 @@ bool displayInit(i2c_master_bus_handle_t bus_handle)
         esp_lcd_panel_init(panel_handle) != ESP_OK ||
         esp_lcd_panel_disp_on_off(panel_handle, true) != ESP_OK
     ) {
-        ESP_LOGE(TAG, "Failed to initialize OLED")
+        ESP_LOGE(TAG, "Failed to initialize OLED");
         return false;
     }
 
@@ -171,6 +170,9 @@ void displayBitmap(const uint8_t *bitmap, int x, int y, int width, int height)
 void displayShow()
 {
     if (panel_handle != nullptr) {
-        esp_lcd_panel_draw_bitmap(panel_handle, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, framebuffer);
+        esp_err_t err = esp_lcd_panel_draw_bitmap(panel_handle, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, framebuffer);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Bitmap draw failed: %s", esp_err_to_name(err));
+        }
     }
 }

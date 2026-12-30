@@ -1,9 +1,14 @@
+#include "esp_timer.h"
+#include "esp_log.h"
 #include "application.h"
 
 #include "../hardware/buttons.h"
 #include "../hardware/sensor.h"
 
-#include <Arduino.h>
+namespace 
+{
+    const char *TAG = "GAME";
+}
 
 Application::Application()
     : stepDetector(eventBus),
@@ -15,11 +20,11 @@ void Application::init()
 {
     buttonsInit();
 
-    uint64_t now = micros();
+    uint64_t now = static_cast<uint64_t>(esp_timer_get_time());
     bootStartedUs = now;
     uiController.init();
     if (!spriteManager.init()) {
-        Serial.println("LiteFS mount failed!");
+        ESP_LOGI(TAG, "LiteFS mount failed!");
     }
     stepDetector.init(now);
     game.init(now);
