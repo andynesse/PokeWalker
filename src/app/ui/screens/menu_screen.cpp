@@ -25,5 +25,6 @@ void MenuScreen::handle(
                 controller.activeScreen = &controller.homeScreen;
             }
             break;
+        default: break;
     }
 }

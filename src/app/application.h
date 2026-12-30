@@ -18,9 +18,9 @@ public:
     void update(uint64_t now);
 
 private:
-    constexpr uint64_t SENSOR_UPDATE_INTERVAL_US = 12500;
-    constexpr uint64_t DISPLAY_UPDATE_INTERVAL_US = 100000;
-    constexpr uint64_t BOOT_SCREEN_DURATION_US = 100000;
+    static constexpr uint64_t SENSOR_UPDATE_INTERVAL_US = 12500;
+    static constexpr uint64_t DISPLAY_UPDATE_INTERVAL_US = 100000;
+    static constexpr uint64_t BOOT_SCREEN_DURATION_US = 100000;
 
     EventBus eventBus;
     Game game;

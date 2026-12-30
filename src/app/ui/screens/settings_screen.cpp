@@ -37,5 +37,6 @@ void SettingsScreen::handle(
                 controller.activeScreen = &controller.menuScreen;
             }
             break;
+        default: break;
     }
 }

@@ -13,3 +13,6 @@ __pycache__/
 
 .vscode/
 **/*data/**/*.csv
+
+managed_components/
+sdkconfig.esp32-s3-devkitc-1

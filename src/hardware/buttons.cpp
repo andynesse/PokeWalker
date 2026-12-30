@@ -6,10 +6,10 @@
 namespace
 {
     constexpr int NUM_BUTTONS = 3;
-    constexpr int buttonPins[NUM_BUTTONS] = {
-        38,
-        39,
-        40
+    constexpr gpio_num_t buttonPins[NUM_BUTTONS] = {
+        GPIO_NUM_38,
+        GPIO_NUM_39,
+        GPIO_NUM_40
     };
 
     // Button timing

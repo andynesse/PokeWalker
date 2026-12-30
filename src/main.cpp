@@ -11,16 +11,12 @@
 #include "hardware/display.h"
 #include "hardware/sensor.h"
 
-static const char *TAG = "MAIN";
-
 namespace
 {
     const char *TAG = "MAIN";
     Application application;
     i2c_master_bus_handle_t i2c_bus_handle = nullptr;
 }
-
-
 
 static void i2cBusInit()
 {
@@ -41,7 +37,7 @@ static void i2cBusInit()
 
 extern "C" void app_main(void)
 {
-    ESP_LOGI(TAG, "Booting...")
+    ESP_LOGI(TAG, "Booting...");
 
     i2cBusInit();
 
@@ -52,7 +48,7 @@ extern "C" void app_main(void)
     application.init();
 
     // Main loop
-    while (True)
+    while (true)
     {
         uint64_t now = esp_timer_get_time();
 
@@ -61,5 +57,4 @@ extern "C" void app_main(void)
         // Loop iter
         vTaskDelay(pdMS_TO_TICKS(1));
     }
-    
 }
