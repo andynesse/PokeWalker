@@ -1,13 +1,14 @@
 # PokeWalker
 
-ESP32 project making a similar device as the Nintendo Pokewalker. 
+ESP32 project inspired the Nintendo Pokewalker.
 
 ## What it does
 
-- Tracks movement using an MPU6050 accelerometer
+- Tracks movement using an MPU6050 IMU
 - Detects steps and updates game state in real time
+- Saves and loads game state, and retrieves game sprites via LittleFs
 - Renders UI on a SSD1306 OLED display
-- More to come ... :)
+- To be continued... ( TinyML & BLE )
 
 ## Stack
 
@@ -22,25 +23,22 @@ ESP32 project making a similar device as the Nintendo Pokewalker.
 
 ### Tech Stack
 
-- PlatformIO
-- Arduino / C++17
-- Adafruit GFX
-- Adafruit SSD1306
-- Adafruit MPU6050
-- TensorflowLite
-
-[ Currently migrating from Arduino to ESP-IDF ]
+- PlatformIO using ESP-IDF
+- C++17
+- LittleFs
+- TFLite / TinyML
+- Some bash and python
+- (Personally using WSL2, not verified on native Linux)
 
 ## Setup
 
 ### Wiring
 
-All devices uses 3.3V
+All devices runs on 3.3V
 
-I2C:
+I2C (IMU & OLED):
 - SDA = Pin 8
 - SCL = Pin 9
-Both IMU and OLED uses I2C
 
 Buttons:
 - Blue  : Pin 39
@@ -49,20 +47,24 @@ Buttons:
 
 For reference:
 
-<img src="msc\imgs\project081826.jpg" alt="The ESP32 connected to the different hardware components" style="min-width: 200px; width: 30%; height: auto;" />
+<img src="msc\imgs\project123026.jpg" alt="The ESP32 connected to the different hardware components" style="min-width: 200px; width: 30%; height: auto;transform: rotate(-90deg)" />
+
+_Updated: 30.12.2026_
 
 ### How to run
 
 1. Install PlatformIO.
-2. Open the project in VS Code or another supported editor.
-3. Build and flash the firmware(with the ESP32 plugged in) in a PlatformIO terminal:
+2. Connect via USB, PIO must be able to detect the ESP-32 before it can flash.
+3. To flash the ESP-32, I made a bash script `upload.bash` for WSL2 that gets the com port via windows and then runs the commands bellow on that port:
 
-   pio run -t upload
+```bash
+pio run -t upload    # Uploads the application and code
+pio run -t buildfs   # Builds the file system image
+pio run -t uploadfs  # Uploads and mounts the file system
+pio device monitor   # Logging
+```
 
-4. Optional: open the serial monitor for debugging:
+Not implemented yet, but in [`clf-model/`](./clf-model) you can also find all files related to the walking-recognition classification model used in this project.
 
-   pio device monitor
-
-In [`clf-model/`](./clf-model) you can also find all files related to the walking-recognition classification model used in this project.
-
-Please contact me for questions or help :)
+If you have any questions, feel free to contact me :)
+andynesse04@gmail.com
