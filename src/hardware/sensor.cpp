@@ -5,20 +5,32 @@
 #include "esp_log.h"
 #include "esp_err.h"
 #include "driver/i2c_master.h"
-#include "mpu6050.h"
+//#include "mpu6050.h"
 
 namespace
 {
-    const char *TAG = "SENSOR"
-    mpu6050_handle_t mpu = nullptr;
-    static SensorData data{};
+    const char *TAG = "SENSOR";
+    i2c_master_dev_handle_t mpu_dev = nullptr;
+    SensorData data{};
 
-    static bool sensorReady = false;
+    bool sensorReady = false;
+
+    constexpr uint8_t REG_GYRO_CONFIG  = 0x1B;
+    constexpr uint8_t REG_ACCEL_CONFIG = 0x1C;
+    constexpr uint8_t REG_ACCEL_XOUT_H = 0x3B;
+    constexpr uint8_t REG_PWR_MGMT_1   = 0x6B;
+    constexpr float ACCEL_SCALE_4G     = 8192.0f;
+    constexpr float GYRO_SCALE_500     = 65.5f;
 
     constexpr float GRAVITY = 9.80665f;
     constexpr float DEG_TO_RAD = 0.01745329251f;
 
-    static void scanI2CBus(i2c_master_bus_handle_t bus_handle)
+    esp_err_t writeRegister(uint8_t reg, uint8_t value) {
+        uint8_t buf[2] = {reg, value};
+        return i2c_master_transmit(mpu_dev, buf, sizeof(buf), 100);
+    }
+
+    void scanI2CBus(i2c_master_bus_handle_t bus_handle)
     {
         ESP_LOGI(TAG, "Scanning I2C bus...");
 
@@ -32,6 +44,7 @@ namespace
         ESP_LOGI(TAG, "I2C scan complete.");
     }
 }
+
 bool sensorInit(i2c_master_bus_handle_t bus_handle)
 {
     uint8_t found_addr = 0;
@@ -48,15 +61,20 @@ bool sensorInit(i2c_master_bus_handle_t bus_handle)
         return false;
     }
 
-    mpu = mpu6050_create(bus_handle, found_addr);
-    if (mpu == nullptr) {
-        ESP_LOGE(TAG, "Failed to create MPU6050 handle");
+    i2c_device_config_t dev_cfg = {};
+    dev_cfg.dev_addr_length = I2C_ADDR_BIT_LEN_7;
+    dev_cfg.device_address = found_addr;
+    dev_cfg.scl_speed_hz = 400000;
+
+    if (i2c_master_bus_add_device(bus_handle, &dev_cfg, &mpu_dev) != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to add MPU6050 device");
         return false;
     }
 
     if (
-        mpu6050_wake_up(mpu) != ESP_OK ||
-        mpu6050_config(mpu, ACCE_FS_AG, GYRO_FS_500DPS) != ESP_OK
+        writeRegister(REG_PWR_MGMT_1, 0x00) != ESP_OK ||
+        writeRegister(REG_GYRO_CONFIG, 0x08) != ESP_OK ||
+        writeRegister(REG_ACCEL_CONFIG, 0x08) != ESP_OK
     ) {
         ESP_LOGE(TAG, "FAILED to configure MPU6050");
         return false;
@@ -69,33 +87,34 @@ bool sensorInit(i2c_master_bus_handle_t bus_handle)
 
 bool sensorUpdate()
 {
-    if (!sensorReady || mpu = nullptr) {
+    if (!sensorReady || mpu_dev == nullptr) {
         return false;
     }
 
-    sensors_event_t acce{};
-    sensors_event_t gyro{};
-    sensors_event_t temp{};
-
-    if (
-        mpu6050_get_acce(mpu, &acce) != ESP_OK ||
-        mpu6050_get_gyro(mpu, &gyro) != ESP_OK ||
-        mpu6050_get_temp(mpu, &temp) != ESP_OK
-    ) {
-        ESP_LOGE(TAG, "Failed to get sensor data!");
+    uint8_t reg = REG_ACCEL_XOUT_H;
+    uint8_t raw[14] = {};
+    if (i2c_master_transmit_receive(mpu_dev, &reg, 1, raw, sizeof(raw), 100) != ESP_OK) {
         return false;
     }
 
-    // Convert the sensor data to match the format used in the classification model
-    data.ax = acce.acceleration.x * GRAVITY;
-    data.ay = acce.acceleration.y * GRAVITY;
-    data.az = acce.acceleration.z * GRAVITY;
+    int16_t raw_ax   = (raw[0]  << 8) | raw[1];
+    int16_t raw_ay   = (raw[2]  << 8) | raw[3];
+    int16_t raw_az   = (raw[4]  << 8) | raw[5];
+    int16_t raw_temp = (raw[6]  << 8) | raw[7];
+    int16_t raw_gx   = (raw[8]  << 8) | raw[9];
+    int16_t raw_gy   = (raw[10] << 8) | raw[11];
+    int16_t raw_gz   = (raw[12] << 8) | raw[13];
 
-    data.gx = gyro.gyro.x = DEG_TO_RAD;
-    data.gy = gyro.gyro.y = DEG_TO_RAD;
-    data.gz = gyro.gyro.z = DEG_TO_RAD;
+    // Convert the sensor data to match the classification model
+    data.ax = (raw_ax / ACCEL_SCALE_4G) * GRAVITY;
+    data.ay = (raw_ay / ACCEL_SCALE_4G) * GRAVITY;
+    data.az = (raw_az / ACCEL_SCALE_4G) * GRAVITY;
 
-    data.temperature = temp.temperature;
+    data.gx = (raw_gx / GYRO_SCALE_500) * DEG_TO_RAD;
+    data.gy = (raw_gy / GYRO_SCALE_500) * DEG_TO_RAD;
+    data.gz = (raw_gz / GYRO_SCALE_500) * DEG_TO_RAD;
+
+    data.temperature = (raw_temp / 340.0f) + 36.53f;
 
     return true;
 }
@@ -107,16 +126,16 @@ bool sensorIsReady()
 
 SensorData getSensorData()
 {
-    ESP_LOGI(
-        TAG,
-        "%f;%f;%f;%f;%f;%f\n",
-        data.ax,
-        data.ay,
-        data.ax,
-        data.gx,
-        data.gy,
-        data.gz
-    );
+//    ESP_LOGI(
+//         TAG,
+//         "%f;%f;%f;%f;%f;%f\n",
+//         data.ax,
+//         data.ay,
+//         data.ax,
+//         data.gx,
+//         data.gy,
+//         data.gz
+//     );
     return data;
 }
 

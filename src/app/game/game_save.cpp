@@ -1,5 +1,7 @@
 #include "game_save.h"
-#include <LittleFS.h>
+#include "esp_littlefs.h"
+#include <sys/stat.h>
+#include <cstdio>
 #include <stdbool.h>
 #include "pokemon/pokemon_data.h"
 
@@ -29,40 +31,47 @@ bool GameSave::save(GameSaveData& data)
 
     char path[32];
 
-    snprintf(path, sizeof(path), "/save/game_save.bin");
+    snprintf(path, sizeof(path), "/littlefs/save/game_save.bin");
 
-    File file = LittleFS.open(path, "w");
+    mkdir("/littlefs/save", 0775);
 
-    if (!file) {
-        return false;
+    FILE *file = fopen(path, "wb");
+    if (file == nullptr) {
+       return false;
     }
 
-    size_t bytesWritten = file.write((uint8_t*)&saveFile, sizeof(saveFile));
-    file.close();
+    size_t itemsWritten = fwrite(&saveFile, sizeof(saveFile), 1, file);
+    fclose(file);
 
-    if (bytesWritten != sizeof(saveFile)) {
-        return false;
-    }
-    return true;
+    return itemsWritten == 1;
 }
 
 bool GameSave::load(GameSaveData& data)
 {
     char path[32];
 
-    snprintf(path, sizeof(path), "/save/game_save.bin");
+    snprintf(path, sizeof(path), "/littlefs/save/game_save.bin");
 
-    File file = LittleFS.open(path, "r");
-
-    if (!file) {
-        return false;
+    FILE *file = fopen(path, "rb");
+    if (file == nullptr) {
+       return false;
     }
 
     GameSaveFile saveFile;
-    size_t bytesRead = file.read((uint8_t*)&saveFile, sizeof(saveFile));
-    file.close();
 
-    if (bytesRead != sizeof(saveFile)) {
+    fseek(file, 0, SEEK_END);
+    long fsize = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    
+    if (fsize != sizeof(saveFile)) {
+        fclose(file);
+        return false;
+    }
+
+    size_t itemsRead = fread(&saveFile, sizeof(saveFile), 1, file);
+    fclose(file);
+
+    if (itemsRead != 1) {
         return false;
     }
 

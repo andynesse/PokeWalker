@@ -1,10 +1,24 @@
 #include "sprite_manager.h"
 
-#include <LittleFS.h>
+#include "esp_littlefs.h"
+#include "esp_log.h"
+#include "esp_err.h"
+#include <cstdio>
+#include <cerrno>
 
 bool SpriteManager::init() {
+    esp_vfs_littlefs_conf_t conf = {};
+    conf.base_path = "/littlefs";
+    conf.partition_label = "storage";
+    conf.format_if_mount_failed = true;
+    conf.dont_mount = false;
     
-    return LittleFS.begin();
+    esp_err_t ret = esp_vfs_littlefs_register(&conf);
+    if (ret != ESP_OK) {
+        ESP_LOGE("LITTLEFS", "Failed to mount LittleFS (%s)", esp_err_to_name(ret));
+        return false;
+    }
+    return true;
 }
 
 bool SpriteManager::loadSlot(
@@ -21,31 +35,42 @@ bool SpriteManager::loadSlot(
         }
     }
 
-    char path[32];
+    char path[64];
     if (slot == FileSlot::ACTIVE)
     {
-        snprintf(path, sizeof(path), "/pokemon/sprites/active.bin");
+        snprintf(path, sizeof(path), "/littlefs/pokemon/sprites/active.bin");
     }
     else
     {
-        snprintf(path, sizeof(path), "/pokemon/sprites/slot%u.bin", static_cast<unsigned int>(slot));
+        snprintf(path, sizeof(path), "/littlefs/pokemon/sprites/slot%u.bin", static_cast<unsigned int>(slot));
     }
 
-    File file = LittleFS.open(path, "r");
-
-    if (!file) {
+    FILE *file = fopen(path, "rb");
+    if (file == nullptr) {
+        if (errno == ENOENT) {
+            ESP_LOGI("SPRITE", "File doesn't exist");
+        } else ESP_LOGI("SPRITE", "Failed to load file");
         return false;
     }
 
-    if (file.size() != sizeof(spriteBuffer)) {
-        file.close();
+    fseek(file, 0, SEEK_END);
+    long fsize = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    
+    if (fsize != sizeof(spriteBuffer)) {
+        fclose(file);
+        ESP_LOGI("SPRITE", "Not correct sizes: %d and %d", fsize, sizeof(spriteBuffer));
         return false;
     }
 
-    file.read(spriteBuffer, sizeof(spriteBuffer));
-    file.close();
-
-    sprite.slot = slot;
+    size_t bytesRead = fread(&spriteBuffer, sizeof(spriteBuffer), 1, file);
+    fclose(file);
+    
+    ESP_LOGI("SPRITE", "Read %u of %u bytes",
+         (unsigned)bytesRead, (unsigned)sizeof(spriteBuffer));
+    
+         sprite.slot = slot;
+    
     sprite.data = spriteBuffer;
     sprite.width = 48;
     sprite.height = 48;

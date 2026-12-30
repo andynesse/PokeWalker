@@ -9,24 +9,31 @@ bool getPokemonByFileSlot(Pokemon &pokemon, FileSlot slot)
     char path[32];
     if (slot == ACTIVE)
     {
-        snprintf(path, sizeof(path), "/pokemon/active.bin");
+        snprintf(path, sizeof(path), "/littlefs/pokemon/active.bin");
     }
     else
     {
-        snprintf(path, sizeof(path), "/pokemon/slot%d.bin", static_cast<int>(slot));
+        snprintf(path, sizeof(path), "/littlefs/pokemon/slot%d.bin", static_cast<int>(slot));
     }
 
-    File file = LittleFS.open(path, "r");
+    FILE *file = fopen(path, "rb");
+    if (file == nullptr) {
+       return false;
+    }
 
-    if (!file)
-    {
+    fseek(file, 0, SEEK_END);
+    long fsize = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    
+    if (fsize != sizeof(pokemon)) {
+        fclose(file);
         return false;
     }
 
-    bool success =  file.read((uint8_t*)&pokemon, sizeof(pokemon)) == sizeof(pokemon);
-    
-    file.close();
-    return success;
+    size_t itemsRead = fread(&pokemon, sizeof(pokemon), 1, file);
+    fclose(file);
+
+    return itemsRead == 1;
 }
 
 bool getPokemonByDexId(Pokemon &pokemon, uint16_t dex_id)
